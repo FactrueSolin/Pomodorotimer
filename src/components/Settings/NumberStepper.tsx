@@ -70,7 +70,6 @@ const NumberStepper: React.FC<NumberStepperProps> = ({
         onChange={handleInputChange}
         min={min}
         max={max}
-        step={step}
         disabled={disabled}
       />
       <button

@@ -436,7 +436,16 @@ impl TimerManager {
             .app_handle
             .emit("timer:session-complete", payload);
     }
-
+ 
+    /// 播放系统提示音
+    fn play_notification_sound(&self) {
+        std::thread::spawn(|| {
+            let _ = std::process::Command::new("afplay")
+                .arg("/System/Library/Sounds/Glass.aiff")
+                .output();
+        });
+    }
+ 
     /// 发送系统通知（根据设置控制是否启用）
     fn send_notification(&self, title: &str, body: &str) {
         let settings = self.settings.lock().unwrap();
@@ -444,7 +453,9 @@ impl TimerManager {
             return;
         }
         drop(settings);
-
+ 
+        self.play_notification_sound();
+ 
         let _ = self
             .app_handle
             .notification()
@@ -454,7 +465,7 @@ impl TimerManager {
             .show();
     }
 }
-
+ 
 // 注意：timer.rs 的测试需要 AppHandle，而 tauri::test::mock_app() 返回的
 // AppHandle<MockRuntime> 与业务代码使用的 AppHandle<Wry> 类型不匹配。
 // 因此这里不包含依赖 AppHandle 的集成测试。

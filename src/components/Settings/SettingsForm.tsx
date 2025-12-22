@@ -19,6 +19,35 @@ const SettingsForm: React.FC<SettingsFormProps> = ({
   onChange,
   onSave,
 }) => {
+  const [successMessage, setSuccessMessage] = React.useState<string | null>(
+    null,
+  );
+  const previousSavingRef = React.useRef(saving);
+
+  React.useEffect(() => {
+    const previousSaving = previousSavingRef.current;
+
+    if (previousSaving && !saving) {
+      if (!error) {
+        setSuccessMessage("保存成功");
+      } else {
+        setSuccessMessage(null);
+      }
+    }
+
+    previousSavingRef.current = saving;
+  }, [saving, error]);
+
+  React.useEffect(() => {
+    if (!successMessage) return;
+
+    const timer = window.setTimeout(() => {
+      setSuccessMessage(null);
+    }, 3000);
+
+    return () => window.clearTimeout(timer);
+  }, [successMessage]);
+
   const handleNumberChange = (key: keyof Settings) => (value: number) => {
     if (Number.isNaN(value)) return;
     onChange({ [key]: value } as Partial<Settings>);
@@ -120,6 +149,14 @@ const SettingsForm: React.FC<SettingsFormProps> = ({
       </div>
 
       {error && <div className="page-error">{error}</div>}
+      {successMessage && !error && (
+        <div
+          className="settings-form__success"
+          style={{ marginTop: 8, color: "#16a34a", fontSize: 14 }}
+        >
+          {successMessage}
+        </div>
+      )}
 
       <div className="settings-form__actions">
         <button
